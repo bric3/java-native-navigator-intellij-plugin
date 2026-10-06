@@ -4,6 +4,7 @@
 
 plugins {
     java
+    id("dev.yumi.gradle.licenser") version "4.0.0"
     id("org.jetbrains.intellij.platform") version "2.18.1"
 }
 
@@ -30,6 +31,11 @@ dependencies {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+license {
+    rule(file("codeformat/HEADER"))
+    exclude("**/*.properties")
 }
 
 intellijPlatform {

@@ -4,6 +4,7 @@
 
 plugins {
     java
+    kotlin("jvm") version "2.4.10"
     id("dev.yumi.gradle.licenser") version "4.0.0"
     id("org.jetbrains.intellij.platform") version "2.18.1"
 }
@@ -16,14 +17,19 @@ repositories {
 }
 
 dependencies {
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("junit:junit:4.13.2")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     intellijPlatform {
         local(providers.gradleProperty("ideaHome"))
         bundledPlugin("com.intellij.java")
+        bundledPlugin("org.jetbrains.kotlin")
         providers.gradleProperty("nativeBuildToolsHome").orNull?.let { localPlugin(it) }
         providers.gradleProperty("nativeDebuggerHome").orNull?.let { localPlugin(it) }
         providers.gradleProperty("cppPluginHome").orNull?.let { localPlugin(it) }
+        testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.JUnit5)
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
         testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Plugin.Java)
     }
@@ -31,6 +37,10 @@ dependencies {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+kotlin {
+    jvmToolchain(25)
 }
 
 license {
@@ -53,5 +63,11 @@ intellijPlatform {
 tasks.jar {
     from("LICENSE") {
         into("META-INF")
+    }
+}
+
+tasks.test {
+    useJUnitPlatform {
+        excludeEngines("junit-vintage", "engine_junit-vintage")
     }
 }

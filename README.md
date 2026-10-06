@@ -1,18 +1,18 @@
 # Java Native Navigator
 
-An IntelliJ IDEA plugin for navigation between Java native declarations and
-standard exported JNI names in project C and C++ sources. FFM navigation remains
-a later investigation.
+An IntelliJ IDEA plugin for navigation between Java `native` or Kotlin `external`
+declarations and standard exported JNI names in project C and C++ sources. FFM
+navigation remains a later investigation.
 
 The feasibility implementation provides:
 
 - Navigate to JNI Candidate in the Navigate menu and editor context menu.
-- A Java gutter marker on `native` declarations using the standard Go to
-  Implementation navigation and shortcut.
+- Java and Kotlin gutter markers on `native` and `external` declarations using
+  the standard Go to Implementation navigation and shortcut.
 - An optional C/C++ gutter marker when the Nova plugin is installed.
-- Java Go to Implementation candidates through the platform definition search.
+- JVM Go to Implementation candidates through the platform definition search.
 - Native Go to Super navigation from exported JNI identifiers to matching Java
-  declarations.
+  or Kotlin declarations.
 
 Matches are source candidates, not proof of the binding selected by a running
 JVM. The plugin supports standard exported JNI names only; `RegisterNatives` and

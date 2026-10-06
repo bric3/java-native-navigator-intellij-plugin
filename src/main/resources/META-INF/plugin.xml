@@ -9,13 +9,13 @@
     <vendor>Brice Dutheil</vendor>
     <description><![CDATA[
         <p>
-            Java Native Navigator links Java <code>native</code> method declarations to matching
-            JNI exports in C/C++ source and header files.
+            Java Native Navigator links Java <code>native</code> and Kotlin <code>external</code>
+            declarations to matching JNI exports in C/C++ source and header files.
         </p>
         <p>
-            Use gutter icons or Go to Implementation from Java, and Go to Super from a JNI export
-            to return to Java. When several matches exist, a chooser distinguishes source files,
-            headers, project modules, and JDK sources.
+            Use gutter icons or Go to Implementation from Java or Kotlin, and Go to Super from a
+            JNI export to return to its JVM declaration. When several matches exist, a chooser
+            distinguishes source files, headers, project modules, and JDK sources.
         </p>
         <p>
             Navigation is source-based; the plugin does not inspect bindings from a running JVM.
@@ -23,14 +23,19 @@
     ]]></description>
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.java</depends>
+    <depends optional="true" config-file="java-native-navigator-withKotlin.xml">org.jetbrains.kotlin</depends>
     <depends optional="true" config-file="native.xml">org.jetbrains.plugins.clion.radler</depends>
 
     <resource-bundle>messages.JavaNativeNavigatorBundle</resource-bundle>
 
+    <extensions defaultExtensionNs="org.jetbrains.kotlin">
+        <supportsKotlinPluginMode supportsK2="true"/>
+    </extensions>
+
     <extensions defaultExtensionNs="com.intellij">
         <codeInsight.lineMarkerProvider
             language="JAVA"
-            implementationClass="io.github.bric3.javanativenavigator.JavaJniLineMarkerProvider"/>
+            implementationClass="io.github.bric3.javanativenavigator.JvmJniLineMarkerProvider"/>
         <definitionsScopedSearch
             implementation="io.github.bric3.javanativenavigator.JniDefinitionsSearcher"/>
     </extensions>

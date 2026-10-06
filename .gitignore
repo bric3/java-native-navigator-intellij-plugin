@@ -1,6 +1,6 @@
 /.gradle/
 /.intellijPlatform/
-/build/
+**/build/
 /docs/
 /.idea/
 *.iml

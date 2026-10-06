@@ -3,24 +3,16 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 plugins {
-    java
-    kotlin("jvm") version "2.4.10"
-    id("dev.yumi.gradle.licenser") version "4.0.0"
-    id("org.jetbrains.intellij.platform") version "2.18.1"
-}
-
-repositories {
-    mavenCentral()
-    intellijPlatform {
-        defaultRepositories()
-    }
+    kotlin("jvm") version "2.4.10" apply false
+    id("dev.yumi.gradle.licenser") version "4.0.0" apply false
+    id("org.jetbrains.intellij.platform")
+    id("org.jetbrains.intellij.platform.module") apply false
 }
 
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("junit:junit:4.13.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    val coreModule = implementation(project(":core"))
+    val kotlinModule = implementation(project(":kotlin"))
+    val novaModule = implementation(project(":nova"))
 
     intellijPlatform {
         local(providers.gradleProperty("ideaHome"))
@@ -29,33 +21,26 @@ dependencies {
         providers.gradleProperty("nativeBuildToolsHome").orNull?.let { localPlugin(it) }
         providers.gradleProperty("nativeDebuggerHome").orNull?.let { localPlugin(it) }
         providers.gradleProperty("cppPluginHome").orNull?.let { localPlugin(it) }
-        testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.JUnit5)
-        testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Platform)
-        testFramework(org.jetbrains.intellij.platform.gradle.TestFrameworkType.Plugin.Java)
+        pluginComposedModule(coreModule)
+        pluginComposedModule(kotlinModule)
+        pluginComposedModule(novaModule)
     }
-}
-
-java {
-    toolchain.languageVersion = JavaLanguageVersion.of(25)
-}
-
-kotlin {
-    jvmToolchain(25)
-}
-
-license {
-    rule(file("codeformat/HEADER"))
-    exclude("**/*.properties")
 }
 
 intellijPlatform {
     buildSearchableOptions = false
+    instrumentCode = false
     pluginConfiguration {
         name = "Java Native Navigator"
         version = project.version.toString()
         ideaVersion {
             sinceBuild = "263.6259.32"
             untilBuild = "263.*"
+        }
+    }
+    pluginVerification {
+        ides {
+            local(providers.gradleProperty("ideaHome"))
         }
     }
 }
@@ -67,7 +52,5 @@ tasks.jar {
 }
 
 tasks.test {
-    useJUnitPlatform {
-        excludeEngines("junit-vintage", "engine_junit-vintage")
-    }
+    enabled = false
 }

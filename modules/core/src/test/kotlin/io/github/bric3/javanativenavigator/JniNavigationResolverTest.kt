@@ -16,12 +16,10 @@ import com.intellij.openapi.extensions.PluginId
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.keymap.KeymapUtil
 import com.intellij.openapi.roots.ProjectRootManager
-import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiDocumentManager
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiJavaFile
 import com.intellij.psi.PsiMethod
-import com.intellij.psi.PsiModifier
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.searches.DefinitionsScopedSearch
 import com.intellij.testFramework.PlatformTestUtil
@@ -89,129 +87,6 @@ class JniNavigationResolverTest : LightJavaCodeInsightFixtureTestCase5() {
         assertNotNull(withContext(Dispatchers.Default) { nativeTargets.first().icon })
         assertEquals(1, resolver.findJavaTargets("Java_fixture_Native_read").targets.size)
         assertTrue(resolver.findJavaTargets("Java_fixture_Native_other").targets.isEmpty())
-    }
-
-    @Test
-    fun `resolves Kotlin external member in both directions`() = timeoutRunBlocking(context = Dispatchers.EDT) {
-        fixture.addFileToProject(
-            "fixture/Native.kt",
-            """
-                package fixture
-                class Native { external fun read(bytes: ByteArray): Int }
-            """.trimIndent(),
-        )
-        val nativeFile = fixture.addFileToProject(
-            "native/Native.c",
-            "int Java_fixture_Native_read(JNIEnv *env, jobject self, jbyteArray bytes) { return 0; }",
-        )
-        val method = JavaPsiFacade.getInstance(project)
-            .findClass("fixture.Native", GlobalSearchScope.projectScope(project))!!
-            .findMethodsByName("read", false)
-            .single()
-        val resolver = JniNavigationResolver(project)
-
-        assertTrue(method.hasModifierProperty(PsiModifier.NATIVE))
-        assertEquals(nativeFile.virtualFile, resolver.findNativeTargets(method).targets.single().file)
-        assertEquals(method, resolver.findJavaTargets("Java_fixture_Native_read").targets.single().element())
-    }
-
-    @Test
-    fun `Kotlin gutter and implementation action navigate to native target`() =
-        timeoutRunBlocking(context = Dispatchers.EDT) {
-            val kotlinFile = fixture.addFileToProject(
-                "fixture/Native.kt",
-                """
-                    package fixture
-                    class Native { external fun read0(): Int }
-                """.trimIndent(),
-            )
-            val nativeFile = fixture.addFileToProject(
-                "native/Native.c",
-                "int Java_fixture_Native_read0(JNIEnv *env, jobject self) { return 0; }",
-            )
-            val nameOffset = kotlinFile.text.indexOf("read0")
-            val identifier = kotlinFile.findElementAt(nameOffset)!!
-            val marker = lineMarker(identifier)
-
-            assertNotNull(marker)
-            assertTrue(marker!!.lineMarkerTooltip!!.contains("Has JNI candidate in"))
-
-            fixture.configureFromExistingVirtualFile(kotlinFile.virtualFile)
-            fixture.editor.caretModel.moveToOffset(nameOffset)
-            val data = GotoImplementationHandler()
-                .getSourceAndTargetElements(fixture.editor, fixture.file)
-
-            assertNotNull(data)
-            assertEquals(nativeFile, data!!.targets.single().containingFile)
-        }
-
-    @Test
-    fun `Kotlin gutter requires external declaration and native candidate`() =
-        timeoutRunBlocking(context = Dispatchers.EDT) {
-            val kotlinFile = fixture.addFileToProject(
-                "fixture/Native.kt",
-                """
-                    package fixture
-                    class Native {
-                        external fun missing(): Int
-                        fun read0(): Int = 0
-                    }
-                """.trimIndent(),
-            )
-            fixture.addFileToProject(
-                "native/Native.c",
-                "int Java_fixture_Native_read0(JNIEnv *env, jobject self) { return 0; }",
-            )
-
-            assertNull(lineMarker(kotlinFile.findElementAt(kotlinFile.text.indexOf("missing"))!!))
-            assertNull(lineMarker(kotlinFile.findElementAt(kotlinFile.text.indexOf("read0"))!!))
-        }
-
-    @Test
-    fun `native go to super navigates to Kotlin external member`() = timeoutRunBlocking(context = Dispatchers.EDT) {
-        val kotlinFile = fixture.addFileToProject(
-            "fixture/Native.kt",
-            """
-                package fixture
-                class Native { external fun read0(): Int }
-            """.trimIndent(),
-        )
-        val nativeFile = fixture.addFileToProject(
-            "native/Native.c",
-            "int Java_fixture_Native_read0(JNIEnv *env, jobject self) { return 0; }",
-        )
-
-        assertGotoSuperNavigatesToDeclaration(
-            nativeFile,
-            kotlinFile.findElementAt(kotlinFile.text.indexOf("read0"))!!,
-        )
-    }
-
-    @Test
-    fun `resolves Kotlin top level external function with JVM name`() = timeoutRunBlocking(context = Dispatchers.EDT) {
-        val kotlinFile = fixture.addFileToProject(
-            "fixture/Native.kt",
-            """
-                @file:JvmName("NativeBindings")
-                package fixture
-                external fun read0(): Int
-            """.trimIndent(),
-        )
-        val nativeFile = fixture.addFileToProject(
-            "native/Native.c",
-            "int Java_fixture_NativeBindings_read0(JNIEnv *env, jclass owner) { return 0; }",
-        )
-        val method = JniMethod.fromIdentifier(
-            kotlinFile.findElementAt(kotlinFile.text.indexOf("read0"))!!,
-        )!!
-        val resolver = JniNavigationResolver(project)
-
-        assertEquals("Java_fixture_NativeBindings_read0", JniNames.forMethod(method).first())
-        assertEquals(nativeFile.virtualFile, resolver.findNativeTargets(method).targets.single().file)
-        assertEquals(
-            method,
-            resolver.findJavaTargets("Java_fixture_NativeBindings_read0").targets.single().element(),
-        )
     }
 
     @Test

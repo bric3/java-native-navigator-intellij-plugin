@@ -1,0 +1,48 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this
+     file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<idea-plugin>
+    <id>io.github.bric3.java-native-navigator</id>
+    <name>Java Native Navigator</name>
+    <vendor>Brice Dutheil</vendor>
+    <description><![CDATA[
+        <p>
+            Java Native Navigator links Java <code>native</code> method declarations to matching
+            JNI exports in C/C++ source and header files.
+        </p>
+        <p>
+            Use gutter icons or Go to Implementation from Java, and Go to Super from a JNI export
+            to return to Java. When several matches exist, a chooser distinguishes source files,
+            headers, project modules, and JDK sources.
+        </p>
+        <p>
+            Navigation is source-based; the plugin does not inspect bindings from a running JVM.
+        </p>
+    ]]></description>
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+    <depends optional="true" config-file="native.xml">org.jetbrains.plugins.clion.radler</depends>
+
+    <resource-bundle>messages.JavaNativeNavigatorBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <codeInsight.lineMarkerProvider
+            language="JAVA"
+            implementationClass="io.github.bric3.javanativenavigator.JavaJniLineMarkerProvider"/>
+        <definitionsScopedSearch
+            implementation="io.github.bric3.javanativenavigator.JniDefinitionsSearcher"/>
+    </extensions>
+
+    <actions>
+        <action
+            id="JavaNativeNavigator.NavigateFromJni"
+            class="io.github.bric3.javanativenavigator.NativeJniGotoSuperAction"
+            use-shortcut-of="GotoSuperMethod"/>
+        <action
+            id="JavaNativeNavigator.NavigateToJniCandidate"
+            class="io.github.bric3.javanativenavigator.NavigateToJniCandidateAction">
+            <add-to-group group-id="GoToMenu" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>

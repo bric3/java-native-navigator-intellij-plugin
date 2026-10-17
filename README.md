@@ -34,7 +34,7 @@ out of version control. On macOS, pass the `.app` directory.
 Build and check the plugin archive:
 
 ```shell
-mise exec java@corretto-25.0.4.7.1 -- build-brief ./gradlew \
+./gradlew \
   "-PideaHome=$HOME/Applications/IntelliJ IDEA 2026.3 EAP.app" \
   buildPlugin verifyPluginStructure
 ```
@@ -46,7 +46,7 @@ so this EAP does not need to be downloaded separately.
 To start a separate development IDE sandbox:
 
 ```shell
-mise exec java@corretto-25.0.4.7.1 -- build-brief ./gradlew \
+./gradlew \
   "-PideaHome=$HOME/Applications/IntelliJ IDEA 2026.3 EAP.app" \
   runIde
 ```
@@ -65,7 +65,7 @@ To add the exact locally installed Nova plugins to the development sandbox, pass
 their locations without committing machine-specific paths:
 
 ```shell
-mise exec java@corretto-25.0.4.7.1 -- build-brief ./gradlew \
+./gradlew \
   "-PideaHome=$HOME/Applications/IntelliJ IDEA 2026.3 EAP.app" \
   "-PnativeBuildToolsHome=$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.3/plugins/clion" \
   "-PnativeDebuggerHome=$HOME/Library/Application Support/JetBrains/IntelliJIdea2026.3/plugins/nativeDebug-plugin" \

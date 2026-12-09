@@ -5,6 +5,9 @@ declarations and standard exported JNI names in project C and C++ sources.
 
 FFM navigation is not yet supported.
 
+Marketplace listing (awaiting JetBrains approval):
+[Java Native Navigator](https://plugins.jetbrains.com/plugin/37185-java-native-navigator).
+
 > [!IMPORTANT]
 > In order to work properly, this plugin requires, the following set of plugin
 > to be installed and enabled:

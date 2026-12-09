@@ -3,6 +3,8 @@
 Initial Marketplace setup and the first manual upload are tracked in
 [#1](https://github.com/bric3/java-native-navigator-intellij-plugin/issues/1).
 
+Marketplace: [Java Native Navigator](https://plugins.jetbrains.com/plugin/37185-java-native-navigator).
+
 ## Versioning
 
 - Choose versions manually: patch for fixes, minor for features, major for

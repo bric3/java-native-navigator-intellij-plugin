@@ -1,0 +1,27 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+[versions]
+changelog = "2.5.0"
+intellij-idea = "2026.3"
+intellij-since-build = "263.7307.200"
+intellij-until-build = "263.*"
+junit = "6.1.3"
+junit4 = "4.13.2"
+kotlin = "2.4.10"
+licenser = "4.0.0"
+
+[libraries]
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+
+[plugins]
+changelog = { id = "org.jetbrains.changelog", version.ref = "changelog" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+licenser = { id = "dev.yumi.gradle.licenser", version.ref = "licenser" }
+# IntelliJ project plugins are supplied by the settings plugin.
+intellij-platform = { id = "org.jetbrains.intellij.platform" }
+intellij-module = { id = "org.jetbrains.intellij.platform.module" }

@@ -6,14 +6,14 @@
 <idea-plugin>
     <id>io.github.bric3.java-native-navigator</id>
     <name>Java Native Navigator</name>
-    <vendor>Brice Dutheil</vendor>
+    <vendor url="https://github.com/bric3/java-native-navigator-intellij-plugin" email="brice.dutheil@gmail.com">Brice Dutheil</vendor>
     <description><![CDATA[
         <p>
             Java Native Navigator links Java <code>native</code> and Kotlin <code>external</code>
             declarations to matching JNI exports in C/C++ source and header files.
         </p>
         <p>
-            Use gutter icons or Go to Implementation from Java or Kotlin, and Go to Super from a
+            Use gutter icons or <em>Go to Implementation</em> from Java or Kotlin, and <em>Go to Super</em> from a
             JNI export to return to its JVM declaration. When several matches exist, a chooser
             distinguishes source files, headers, project modules, and JDK sources.
         </p>

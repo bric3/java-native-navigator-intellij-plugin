@@ -4,8 +4,8 @@
 
 plugins {
     java
-    id("dev.yumi.gradle.licenser")
-    id("org.jetbrains.intellij.platform.module")
+    alias(libs.plugins.licenser)
+    alias(libs.plugins.intellij.module)
 }
 
 dependencies {

@@ -3,9 +3,9 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 plugins {
-    kotlin("jvm")
-    id("dev.yumi.gradle.licenser")
-    id("org.jetbrains.intellij.platform.module")
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.licenser)
+    alias(libs.plugins.intellij.module)
 }
 
 dependencies {
@@ -13,10 +13,10 @@ dependencies {
         intellijPlatformPluginModule(this)
     }
 
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("junit:junit:4.13.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit4)
+    testRuntimeOnly(libs.junit.platform.launcher)
 
     intellijPlatform {
         bundledPlugin("com.intellij.java")

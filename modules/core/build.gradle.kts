@@ -2,19 +2,22 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import org.jetbrains.changelog.Changelog
+
 plugins {
     java
-    kotlin("jvm")
-    id("dev.yumi.gradle.licenser")
-    id("org.jetbrains.intellij.platform.module")
-    id("org.jetbrains.intellij.platform")
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.licenser)
+    alias(libs.plugins.changelog)
+    alias(libs.plugins.intellij.module)
+    alias(libs.plugins.intellij.platform)
 }
 
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:6.1.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("junit:junit:4.13.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit4)
+    testRuntimeOnly(libs.junit.platform.launcher)
 
     intellijPlatform {
         bundledPlugin("com.intellij.java")
@@ -43,11 +46,28 @@ intellijPlatform {
     pluginConfiguration {
         name = "Java Native Navigator"
         version = rootProject.version.toString()
+        val changelog = project.changelog
+        changeNotes = providers.gradleProperty("version").map { releaseVersion ->
+            with(changelog) {
+                renderItem(
+                    (getOrNull(releaseVersion) ?: getUnreleased())
+                        .withHeader(false)
+                        .withEmptySections(false),
+                    Changelog.OutputType.HTML,
+                )
+            }
+        }
         ideaVersion {
-            sinceBuild = "263.6259.32"
-            untilBuild = "263.*"
+            sinceBuild = libs.versions.intellij.since.build
+            untilBuild = libs.versions.intellij.until.build
         }
     }
+}
+
+changelog {
+    path = rootProject.file("CHANGELOG.md").path
+    repositoryUrl = "https://github.com/bric3/java-native-navigator-intellij-plugin"
+    groups = emptyList()
 }
 
 tasks.test {

@@ -1,0 +1,58 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build, Test and Verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Sources
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '25'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and Test
+        run: ./gradlew :core:check :kotlin:check :nova:check :buildPlugin :core:verifyPluginProjectConfiguration :verifyPluginStructure
+
+      - name: Verify Plugin Compatibility
+        run: ./gradlew :verifyPlugin
+
+      - name: Upload Plugin
+        uses: actions/upload-artifact@v7
+        with:
+          name: java-native-navigator
+          path: build/distributions/*.zip
+          if-no-files-found: error
+
+      - name: Upload Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            build/reports/
+            modules/*/build/reports/

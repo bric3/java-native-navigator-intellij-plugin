@@ -3,10 +3,11 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 plugins {
-    kotlin("jvm") version "2.4.10" apply false
-    id("dev.yumi.gradle.licenser") version "4.0.0" apply false
-    id("org.jetbrains.intellij.platform")
-    id("org.jetbrains.intellij.platform.module") apply false
+    alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.licenser) apply false
+    alias(libs.plugins.changelog) apply false
+    alias(libs.plugins.intellij.platform)
+    alias(libs.plugins.intellij.module) apply false
 }
 
 dependencies {
@@ -15,7 +16,12 @@ dependencies {
     val novaModule = implementation(project(":nova"))
 
     intellijPlatform {
-        local(providers.gradleProperty("ideaHome"))
+        val ideaHome = providers.gradleProperty("ideaHome")
+        if (ideaHome.isPresent) {
+            local(ideaHome)
+        } else {
+            intellijIdea(providers.gradleProperty("platformVersion").orElse(libs.versions.intellij.idea))
+        }
         bundledPlugin("com.intellij.java")
         bundledPlugin("org.jetbrains.kotlin")
         providers.gradleProperty("nativeBuildToolsHome").orNull?.let { localPlugin(it) }
@@ -34,13 +40,19 @@ intellijPlatform {
         name = "Java Native Navigator"
         version = project.version.toString()
         ideaVersion {
-            sinceBuild = "263.6259.32"
-            untilBuild = "263.*"
+            sinceBuild = libs.versions.intellij.since.build
+            untilBuild = libs.versions.intellij.until.build
         }
     }
     pluginVerification {
         ides {
-            local(providers.gradleProperty("ideaHome"))
+            current()
+        }
+    }
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN").filter { it.isNotBlank() }
+        channels = providers.gradleProperty("version").map {
+            listOf(it.substringAfter('-', "").substringBefore('.').ifEmpty { "default" })
         }
     }
 }

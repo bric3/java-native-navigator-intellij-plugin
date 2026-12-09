@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.1.11]
+
 - Navigate between Java `native` or Kotlin `external` declarations and standard
   exported JNI names in project C/C++ sources and headers.
 - Show a chooser when several source candidates match.

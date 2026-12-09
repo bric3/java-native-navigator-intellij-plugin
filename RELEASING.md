@@ -1,26 +1,43 @@
 # Releasing
 
-Distribution setup is tracked in
+Initial Marketplace setup and the first manual upload are tracked in
 [#1](https://github.com/bric3/java-native-navigator-intellij-plugin/issues/1).
+
+## Versioning
+
+- Choose versions manually: patch for fixes, minor for features, major for
+  breaking changes. During `0.x`, use a minor bump for breaking changes.
+- Keep the next version with `-SNAPSHOT` in `gradle.properties`. The tag
+  `v0.1.12` makes CI override it with `-Pversion=0.1.12`.
+- Use a new version for each publication.
 
 ## Release notes
 
-Release notes come from [CHANGELOG.md](CHANGELOG.md). The plugin descriptor uses
-the entry matching the plugin version, falling back to `Unreleased` for snapshots
-or a first release.
+Add a matching `[0.1.12]` entry to [CHANGELOG.md](CHANGELOG.md), keeping
+`Unreleased` for later work. The plugin descriptor uses the entry matching the
+plugin version and falls back to `Unreleased` when none exists.
 
-## Publishing credentials
+## Release
 
-Configure the GitHub Actions repository secret `PUBLISH_TOKEN` with a JetBrains
-Marketplace token for publishing updates. The same environment variable
-configures local publishing.
+1. Commit and push the release's changelog entry and sources to `main`. Wait for
+   the Build workflow to pass.
+2. From the clean, checked commit, create and push a signed tag, then publish
+   its GitHub Release:
 
-## Subsequent releases
+   ```shell
+   git tag -s v0.1.12 -m "Release 0.1.12"
+   git push origin v0.1.12
+   gh release create v0.1.12 --verify-tag --title "0.1.12"
+   ```
 
-Add the release's entry to the changelog and publish a GitHub Release from its
-tag. The [Release workflow](.github/workflows/release.yml) removes the leading `v`
-from the tag to set the plugin version, reruns the checks, publishes to
-Marketplace, and attaches the root ZIP files to the GitHub Release. Use a new
-version for each update. For example, `v0.1.12` publishes version `0.1.12` to the
-default channel; `v0.1.12-beta.1` publishes to the `beta` channel. The tag determines
-the Marketplace channel.
+   Provide the changelog entry as release notes when prompted. Alternatively,
+   after pushing the tag, use GitHub **Releases > Draft a new release**, select
+   the existing tag, add the notes and choose **Publish release**.
+3. Check the Release workflow: publishing the GitHub Release starts verification,
+   Marketplace publication and ZIP attachment.
+4. After Marketplace approval, verify the IDE update. Commit and push the next
+   development version, for example `version=0.1.13-SNAPSHOT`.
+
+For a beta, use `v0.1.12-beta.1` and mark the GitHub Release as a pre-release
+(`--prerelease` with the CLI). The tag suffix selects the `beta` Marketplace
+channel; plain versions use the default channel.

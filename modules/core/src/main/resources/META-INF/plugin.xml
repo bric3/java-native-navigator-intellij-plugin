@@ -16,7 +16,9 @@
             distinguishes source files, headers, project modules, and JDK sources.
         </p>
         <p>
-            Navigation is source-based; the plugin does not inspect bindings from a running JVM.
+            Requires at least the <em>Java</em> plugin (in IntelliJ IDEA), the <em>CLion C and C++</em> plugin,
+            and likely <em>CMake</em> or <em>Compilation Database</em> plugin. In order to work both <em>worlds</em>
+            to be recognized by the IDE.
         </p>
     ]]></description>
     <depends>com.intellij.modules.platform</depends>
